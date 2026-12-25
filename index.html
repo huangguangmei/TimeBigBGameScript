@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>远征军工评估脚本</title>
+<style>
+  :root{
+    --bg:#f3f6fb;
+    --card:#ffffff;
+    --line:#e2e8f2;
+    --line-strong:#cfd9e8;
+    --txt:#1f2a3a;
+    --txt-2:#5b6b82;
+    --txt-3:#8a97ab;
+    --brand:#2f6fed;
+    --brand-soft:#eaf1ff;
+    --brand-line:#c9dbff;
+    --green:#15916b;
+    --green-soft:#e7f6f0;
+    --amber:#b7791f;
+    --amber-soft:#fdf3e0;
+    --red:#d64545;
+    --red-soft:#fdecec;
+    --shadow:0 1px 2px rgba(23,43,77,.05),0 8px 24px rgba(23,43,77,.06);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,#eef3fb 0%,var(--bg) 240px);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 56px}
+  header.top{margin-bottom:22px}
+  header.top h1{
+    margin:0 0 6px;font-size:24px;font-weight:700;letter-spacing:.2px;
+    display:flex;align-items:center;gap:10px;
+  }
+  header.top h1 .logo{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,#3b7bff,#2456d6);
+    display:inline-flex;align-items:center;justify-content:center;
+    color:#fff;font-size:15px;font-weight:700;
+  }
+  header.top p{margin:0;color:var(--txt-2);font-size:13px}
+
+  .grid{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:20px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px 20px 18px;margin-bottom:18px;
+  }
+  .card h2{
+    margin:0 0 14px;font-size:15px;font-weight:700;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2::before{
+    content:"";width:4px;height:15px;border-radius:2px;background:var(--brand);
+  }
+  .card h2 .tag{
+    margin-left:auto;font-size:11px;font-weight:500;color:var(--txt-3);
+    background:#f1f4f9;border:1px solid var(--line);padding:2px 8px;border-radius:999px;
+  }
+
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:6px}
+  .field .hint{
+    margin-top:6px;font-size:12px;color:var(--txt-3);line-height:1.5;
+    display:flex;gap:6px;align-items:flex-start;
+  }
+  .field .hint .i{
+    flex:0 0 auto;width:15px;height:15px;border-radius:50%;
+    background:#e7edf6;color:#7c8aa0;font-size:10px;font-weight:700;
+    display:inline-flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .input-wrap{position:relative}
+  input[type=number],input[type=date],select{
+    width:100%;height:40px;padding:0 12px;
+    border:1px solid var(--line-strong);border-radius:10px;
+    background:#fbfcfe;color:var(--txt);font-size:14px;outline:none;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=number]:focus,input[type=date]:focus,select:focus{
+    border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft);
+  }
+  input[type=number]::-webkit-inner-spin-button{opacity:.4}
+  .unit{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    color:var(--txt-3);font-size:12px;pointer-events:none;
+  }
+  .input-wrap.has-unit input{padding-right:52px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .seg{display:flex;background:#f1f4f9;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{
+    flex:1;height:32px;border:0;background:transparent;border-radius:8px;
+    font-size:12.5px;color:var(--txt-2);cursor:pointer;transition:all .15s;
+  }
+  .seg button.active{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(23,43,77,.12)}
+
+  .check{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;margin-top:4px}
+  .check input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+  .check span{font-size:12.5px;color:var(--txt-2)}
+
+  details.adv{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+  details.adv summary{
+    cursor:pointer;font-size:12.5px;color:var(--brand);font-weight:600;list-style:none;
+    display:flex;align-items:center;gap:6px;
+  }
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"▸";font-size:11px;transition:transform .15s}
+  details.adv[open] summary::before{transform:rotate(90deg)}
+  details.adv .adv-body{margin-top:12px}
+  .var-list{
+    font-size:11.5px;color:var(--txt-3);line-height:1.7;background:#f7f9fc;
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px;
+  }
+  .var-list code{color:var(--brand);background:var(--brand-soft);padding:1px 5px;border-radius:5px;font-size:11px}
+
+  /* result */
+  .range-bar{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+    background:#f7f9fc;border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;margin-bottom:16px;font-size:12.5px;color:var(--txt-2);
+  }
+  .range-bar b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+  .pill.err{background:var(--red-soft);color:var(--red)}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  @media (max-width:560px){.stat-grid{grid-template-columns:1fr}}
+  .stat{
+    border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;
+    background:linear-gradient(180deg,#fff,#fbfdff);position:relative;overflow:hidden;
+  }
+  .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+  .stat.green::after{background:var(--green)}
+  .stat .k{font-size:12.5px;color:var(--txt-2);display:flex;align-items:center;gap:6px}
+  .stat .v{
+    font-size:30px;font-weight:750;color:var(--txt);margin-top:6px;line-height:1.1;
+    font-variant-numeric:tabular-nums;letter-spacing:-.5px;
+  }
+  .stat .v small{font-size:13px;font-weight:600;color:var(--txt-3);margin-left:4px}
+  .stat .sub{font-size:11.5px;color:var(--txt-3);margin-top:7px}
+
+  .sec-title{
+    font-size:13px;font-weight:700;color:var(--txt);margin:18px 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  table td{padding:9px 4px;border-bottom:1px solid #eef2f8}
+  table tr:last-child td{border-bottom:0}
+  table td.k{color:var(--txt-2)}
+  table td.v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt)}
+  table tr.total td{border-top:1px solid var(--line-strong);padding-top:11px;font-weight:700}
+  table tr.total td.v{color:var(--brand);font-size:14.5px}
+  .unit-note{color:var(--txt-3);font-weight:500;font-size:11.5px;margin-left:3px}
+
+  .mil-box{
+    border:1px dashed var(--brand-line);background:var(--brand-soft);
+    border-radius:12px;padding:14px 16px;margin-top:6px;
+  }
+  .mil-box .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+  .mil-box .row + .row{margin-top:9px}
+  .mil-box .lab{color:var(--txt-2)}
+  .mil-box .num{font-weight:700;font-variant-numeric:tabular-nums}
+  .mil-empty{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border:1px solid #f0ddb8;border-radius:9px;padding:9px 12px;margin-top:10px}
+  .mil-err{font-size:12.5px;color:var(--red);background:var(--red-soft);border:1px solid #f3c9c9;border-radius:9px;padding:9px 12px;margin-top:10px}
+
+  .foot{
+    margin-top:22px;font-size:12px;color:var(--txt-3);line-height:1.8;
+    background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  }
+  .foot b{color:var(--txt-2);font-weight:600}
+  .foot code{background:#e9eef7;padding:1px 6px;border-radius:5px;color:#3a4a63;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="logo">远</span>远征军工评估脚本</h1>
+    <p>配置远征时间段与征兵参数，自动估算免费兵符、自然兵回复及兵力汇总。所有计算在本地浏览器完成，不上传数据。</p>
+  </header>
+
+  <div class="grid">
+    <!-- ============ 参数配置 ============ -->
+    <div>
+      <section class="card">
+        <h2>远征时间段 <span class="tag">可配置</span></h2>
+        <div class="row2">
+          <div class="field">
+            <label for="startDate">起始日期</label>
+            <input type="date" id="startDate" value="2026-12-24" />
+          </div>
+          <div class="field">
+            <label for="endDate">结束日期</label>
+            <input type="date" id="endDate" value="2027-02-23" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px">
+          <label>计算起点（从哪一天开始累计）</label>
+          <div class="seg" id="calcStartSeg">
+            <button type="button" data-mode="start" class="active">远征起始日</button>
+            <button type="button" data-mode="today">今天</button>
+          </div>
+          <div class="hint"><span class="i">i</span><span>“远征起始日”按起始日期 00:00 起算；“今天”按当前日期 00:00 起算（不含当前时刻的小时精度）。</span></div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="includeEnd" checked />
+            <span>结束日期当天计入（截止到结束日 23:59:59）</span>
+          </label>
+          <div class="hint"><span class="i">i</span><span>勾选后按“含首尾”计天；取消则截止到结束日 00:00，结束当天不计。</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>征兵与兵符</h2>
+        <div class="field">
+          <label for="efficiency">征兵效率</label>
+          <div class="input-wrap has-unit">
+            <input type="number" id="efficiency" value="1.2" min="0" step="0.1" />
+            <span class="unit">万/小时</span>
+          </div>
+          <div class="hint"><span class="i">i</span><span>平均估计值；有氪金的可以配置成 1.4。</span></div>
+        </div>
+
+        <div class="field">
+          <label for="tokens">兵符（当前数量）</label>
+          <div class="input-wrap">
+            <input type="number" id="tokens" value="0" min="0" step="1" />
+          </div>
+          <div class="hint"><span class="i">i</span><span>当前兵符数量。</span></div>
+        </div>
+
+        <div class="field">
+          <label for="rebelTokens">叛军首次兵符</label>
+          <div class="input-wrap">
+            <input type="number" id="rebelTokens" value="180" min="0" step="1" />
+          </div>
+          <div class="hint"><span class="i">i</span><span>首次打叛军拿到的兵符。</span></div>
+        </div>
+
+        <div class="field">
+          <label for="conscript">征召（当前自然兵）</label>
+          <div class="input-wrap has-unit">
+            <input type="number" id="conscript" value="0" min="0" step="0.01" />
+            <span class="unit">万</span>
+          </div>
+          <div class="hint"><span class="i">i</span><span>当前自然兵数量，单位为万。</span></div>
+        </div>
+
+        <div class="field">
+          <label for="recruit">兵符招募</label>
+          <div class="input-wrap has-unit">
+            <input type="number" id="recruit" value="0" min="0" step="0.01" />
+            <span class="unit">万</span>
+          </div>
+          <div class="hint"><span class="i">i</span><span>用兵符招募的兵数量，单位为万。</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>军工参数</h2>
+        <div class="field">
+          <label for="coef">军工系数</label>
+          <div class="input-wrap">
+            <input type="number" id="coef" value="10.4" min="0" step="0.1" />
+          </div>
+          <div class="hint"><span class="i">i</span><span>默认 10.4，保留 1 位小数；可按实际配置修改。</span></div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="troopWan" checked />
+            <span>兵数量按“万”输入，计算时 ×10000 换算为个</span>
+          </label>
+          <div class="hint"><span class="i">i</span><span>若兵数量本身已是“个”，取消勾选即可直接相加。</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 计算结果 ============ -->
+    <div>
+      <section class="card">
+        <h2>计算结果 <span class="tag" id="calcStatusTag">实时更新</span></h2>
+
+        <div class="range-bar" id="rangeBar">
+          <span>计算区间：<b id="rRange">—</b></span>
+          <span>计天：<b id="rDays">—</b> 天</span>
+          <span>时长：<b id="rHours">—</b> 小时</span>
+          <span id="rPill"></span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">免费兵符（每天 42）</div>
+            <div class="v"><span id="rFreeTokens">0</span><small>个</small></div>
+            <div class="sub" id="rFreeSub">42 × 0 天</div>
+          </div>
+          <div class="stat green">
+            <div class="k">自然兵回复</div>
+            <div class="v"><span id="rNaturalGain">0</span><small>万</small></div>
+            <div class="sub" id="rNaturalSub">1.2 万/小时 × 0 小时</div>
+          </div>
+        </div>
+
+        <div class="sec-title">兵符与兵力汇总</div>
+        <table>
+          <tbody>
+            <tr><td class="k">当前兵符</td><td class="v" id="rTokenNow">0</td></tr>
+            <tr><td class="k">期间免费兵符</td><td class="v" id="rTokenFree">0</td></tr>
+            <tr><td class="k">叛军首次兵符</td><td class="v" id="rTokenRebel">0</td></tr>
+            <tr class="total"><td class="k">兵符合计</td><td class="v" id="rTokenTotal">0</td></tr>
+
+            <tr><td class="k">征召（当前自然兵）</td><td class="v" id="rConscript">0<span class="unit-note">万</span></td></tr>
+            <tr><td class="k">期间自然兵回复</td><td class="v" id="rNaturalGain2">0<span class="unit-note">万</span></td></tr>
+            <tr class="total"><td class="k">自然兵合计</td><td class="v" id="rNaturalTotal">0<span class="unit-note">万</span></td></tr>
+
+            <tr><td class="k">兵符招募</td><td class="v" id="rRecruit">0<span class="unit-note">万</span></td></tr>
+            <tr class="total"><td class="k">兵力总计（自然兵合计 + 兵符招募）</td><td class="v" id="rTotalTroops">0<span class="unit-note">万</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">军工评估</div>
+        <div class="mil-box">
+          <div class="row">
+            <span class="lab">军工结果</span>
+            <span class="num" id="rMil" style="font-size:17px;color:var(--brand)">0<span class="unit-note">万</span></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="foot">
+        <b>计算口径说明</b><br/>
+        1. 免费兵符 = <code>42 × 计天天数</code>；自然兵回复 = <code>征兵效率(万/小时) × 时长(小时)</code>，时长按 24 小时/天折算。<br/>
+        2. 计天默认“含首尾”：如 2026-12-24 至 2027-02-23 共 62 天；若取消“结束当天计入”，则为 61 天。<br/>
+        3. “今天”起点按当前日期 00:00 起算；若起点晚于结束日期，结果按 0 处理并提示。<br/>
+        4. 军工 = <code>（兵符数量 × 10000 + 兵数量）× 军工系数</code>；兵符数量取“当前兵符 + 期间免费兵符 + 叛军首次兵符”合计，兵数量取“兵力总计（当前自然兵 + 期间自然回复 + 兵符招募）”，兵数量按“万”输入时自动 ×10000 换算为个；军工结果不足 1 亿时以“万”显示，达到 1 亿及以上时以“亿”显示。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var DAILY_FREE_TOKENS = 42;
+
+  // 计算起点模式
+  var calcMode = "start";
+  $("calcStartSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-mode]");
+    if(!btn) return;
+    calcMode = btn.getAttribute("data-mode");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(b){
+      b.classList.toggle("active", b === btn);
+    });
+    recalc();
+  });
+
+  ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","recruit","conscript","coef","troopWan"]
+    .forEach(function(id){
+      var el = $(id);
+      el.addEventListener("input", recalc);
+      el.addEventListener("change", recalc);
+    });
+
+  function parseDate(str){
+    if(!str) return null;
+    var p = str.split("-");
+    if(p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtDate(d){
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear()+"-"+m+"-"+day;
+  }
+  function todayMidnight(){
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function num(id){
+    var v = parseFloat($(id).value);
+    return isNaN(v) || v < 0 ? 0 : v;
+  }
+  function fmt(n, digits){
+    if(!isFinite(n)) return "—";
+    if(digits === undefined) digits = 2;
+    // 整数不显示多余小数
+    var s = n.toLocaleString("zh-CN",{minimumFractionDigits:0, maximumFractionDigits:digits});
+    return s;
+  }
+
+  function recalc(){
+    var start = parseDate($("startDate").value);
+    var end = parseDate($("endDate").value);
+    var includeEnd = $("includeEnd").checked;
+
+    var eff = num("efficiency");
+    var tokenNow = num("tokens");
+    var recruit = num("recruit");
+    var conscript = num("conscript");
+    var coef = num("coef");
+
+    var statusPill = $("rPill");
+    var rangeText = "—";
+    var days = 0, hours = 0;
+    var validRange = true;
+
+    if(!start || !end){
+      validRange = false;
+      statusPill.innerHTML = '<span class="pill err">日期无效</span>';
+    }else if(end < start){
+      validRange = false;
+      statusPill.innerHTML = '<span class="pill err">结束日期早于起始日期</span>';
+    }else{
+      var calcStart = calcMode === "today" ? todayMidnight() : start;
+      var startLabel = calcMode === "today" ? "今天 "+fmtDate(calcStart) : fmtDate(start);
+
+      if(calcStart > end){
+        validRange = false;
+        rangeText = startLabel+" → "+fmtDate(end);
+        statusPill.innerHTML = '<span class="pill warn">计算起点已超过结束日期</span>';
+      }else{
+        var diffDays = Math.round((end - calcStart)/86400000); // 不含结束日的整天差
+        days = includeEnd ? diffDays + 1 : diffDays;
+        hours = days * 24;
+        rangeText = startLabel+" → "+fmtDate(end);
+        statusPill.innerHTML = '<span class="pill ok">计算中</span>';
+      }
+    }
+
+    $("rRange").textContent = rangeText;
+    $("rDays").textContent = validRange ? fmt(days,0) : "0";
+    $("rHours").textContent = validRange ? fmt(hours,0) : "0";
+
+    var freeTokens = DAILY_FREE_TOKENS * days;
+    var rebelTokens = num("rebelTokens");
+    var naturalGain = eff * hours;
+    var tokenTotal = tokenNow + freeTokens + rebelTokens;
+    var naturalTotal = conscript + naturalGain;
+    var totalTroops = naturalTotal + recruit;
+
+    $("rFreeTokens").textContent = fmt(freeTokens,0);
+    $("rFreeSub").textContent = DAILY_FREE_TOKENS+" × "+fmt(days,0)+" 天";
+    $("rNaturalGain").textContent = fmt(naturalGain,2);
+    $("rNaturalSub").textContent = fmt(eff,2)+" 万/小时 × "+fmt(hours,0)+" 小时";
+
+    $("rTokenNow").textContent = fmt(tokenNow,0);
+    $("rTokenFree").textContent = fmt(freeTokens,0);
+    $("rTokenRebel").textContent = fmt(rebelTokens,0);
+    $("rTokenTotal").textContent = fmt(tokenTotal,0);
+
+    $("rConscript").innerHTML = fmt(conscript,2)+'<span class="unit-note">万</span>';
+    $("rNaturalGain2").innerHTML = fmt(naturalGain,2)+'<span class="unit-note">万</span>';
+    $("rNaturalTotal").innerHTML = fmt(naturalTotal,2)+'<span class="unit-note">万</span>';
+    $("rRecruit").innerHTML = fmt(recruit,2)+'<span class="unit-note">万</span>';
+    $("rTotalTroops").innerHTML = fmt(totalTroops,2)+'<span class="unit-note">万</span>';
+
+    // 军工 =（兵符数量 × 10000 + 兵数量）× 军工系数；结果换算为“万”
+    // 兵符数量 = 当前兵符 + 期间免费兵符；兵数量 = 兵力总计
+    var tokenForMil = tokenTotal;
+    var troopWanVal = totalTroops;
+    var troopConv = $("troopWan").checked ? troopWanVal * 10000 : troopWanVal;
+    var tokenConv = tokenForMil * 10000;
+    var milWan = (tokenConv + troopConv) * coef / 10000;
+
+    // 不足 1 亿（10000 万）以“万”显示，达到 1 亿及以上以“亿”显示
+    var milText, milUnit;
+    if(milWan >= 10000){
+      milText = fmt(milWan / 10000, 2);
+      milUnit = "亿";
+    }else{
+      milText = fmt(milWan, 2);
+      milUnit = "万";
+    }
+    $("rMil").innerHTML = milText+'<span class="unit-note">'+milUnit+'</span>';
+  }
+
+  recalc();
+})();
+</script>
+</body>
+</html>
