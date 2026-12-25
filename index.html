@@ -158,6 +158,16 @@
     display:flex;align-items:center;gap:8px;
   }
   .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sec-title.collapsible{cursor:pointer;user-select:none}
+  .sec-title.collapsible:hover{color:var(--brand)}
+  .sec-title .chev{
+    flex:0 0 auto;width:16px;height:16px;transition:transform .18s ease;
+    color:var(--txt-3);font-size:12px;line-height:16px;text-align:center;
+  }
+  .sec-title.collapsible[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+  .summary-body{overflow:hidden}
+  .summary-body[hidden]{display:none}
+  h2 .tag{margin-left:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
   table td{padding:9px 4px;border-bottom:1px solid #eef2f8}
   table tr:last-child td{border-bottom:0}
@@ -212,8 +222,8 @@
         <div class="field" style="margin-top:14px">
           <label>计算起点（从哪一天开始累计）</label>
           <div class="seg" id="calcStartSeg">
-            <button type="button" data-mode="start" class="active">远征起始日</button>
-            <button type="button" data-mode="today">今天</button>
+            <button type="button" data-mode="start">远征起始日</button>
+            <button type="button" data-mode="today" class="active">今天</button>
           </div>
           <div class="hint"><span class="i">i</span><span>“远征起始日”按起始日期 00:00 起算；“今天”按当前日期 00:00 起算（不含当前时刻的小时精度）。</span></div>
         </div>
@@ -318,22 +328,27 @@
           </div>
         </div>
 
-        <div class="sec-title">兵符与兵力汇总</div>
-        <table>
-          <tbody>
-            <tr><td class="k">当前兵符</td><td class="v" id="rTokenNow">0</td></tr>
-            <tr><td class="k">期间免费兵符</td><td class="v" id="rTokenFree">0</td></tr>
-            <tr><td class="k">叛军首次兵符</td><td class="v" id="rTokenRebel">0</td></tr>
-            <tr class="total"><td class="k">兵符合计</td><td class="v" id="rTokenTotal">0</td></tr>
+        <div class="sec-title collapsible" id="summaryToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="summaryBody">
+          <span class="chev">▾</span>
+          <span>兵符与兵力汇总</span>
+        </div>
+        <div class="summary-body" id="summaryBody" hidden>
+          <table>
+            <tbody>
+              <tr><td class="k">当前兵符</td><td class="v" id="rTokenNow">0</td></tr>
+              <tr><td class="k">期间免费兵符</td><td class="v" id="rTokenFree">0</td></tr>
+              <tr><td class="k">叛军首次兵符</td><td class="v" id="rTokenRebel">0</td></tr>
+              <tr class="total"><td class="k">兵符合计</td><td class="v" id="rTokenTotal">0</td></tr>
 
-            <tr><td class="k">征召（当前自然兵）</td><td class="v" id="rConscript">0<span class="unit-note">万</span></td></tr>
-            <tr><td class="k">期间自然兵回复</td><td class="v" id="rNaturalGain2">0<span class="unit-note">万</span></td></tr>
-            <tr class="total"><td class="k">自然兵合计</td><td class="v" id="rNaturalTotal">0<span class="unit-note">万</span></td></tr>
+              <tr><td class="k">征召（当前自然兵）</td><td class="v" id="rConscript">0<span class="unit-note">万</span></td></tr>
+              <tr><td class="k">期间自然兵回复</td><td class="v" id="rNaturalGain2">0<span class="unit-note">万</span></td></tr>
+              <tr class="total"><td class="k">自然兵合计</td><td class="v" id="rNaturalTotal">0<span class="unit-note">万</span></td></tr>
 
-            <tr><td class="k">兵符招募</td><td class="v" id="rRecruit">0<span class="unit-note">万</span></td></tr>
-            <tr class="total"><td class="k">兵力总计（自然兵合计 + 兵符招募）</td><td class="v" id="rTotalTroops">0<span class="unit-note">万</span></td></tr>
-          </tbody>
-        </table>
+              <tr><td class="k">兵符招募</td><td class="v" id="rRecruit">0<span class="unit-note">万</span></td></tr>
+              <tr class="total"><td class="k">兵力总计（自然兵合计 + 兵符招募）</td><td class="v" id="rTotalTroops">0<span class="unit-note">万</span></td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="sec-title">军工评估</div>
         <div class="mil-box">
@@ -362,7 +377,7 @@
   var DAILY_FREE_TOKENS = 42;
 
   // 计算起点模式
-  var calcMode = "start";
+  var calcMode = "today";
   $("calcStartSeg").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-mode]");
     if(!btn) return;
@@ -379,6 +394,24 @@
       el.addEventListener("input", recalc);
       el.addEventListener("change", recalc);
     });
+
+  function bindCollapse(toggleId, bodyId){
+    var toggle = $(toggleId);
+    var body = $(bodyId);
+    function toggle(){
+      var expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      body.hidden = expanded;
+    }
+    toggle.addEventListener("click", toggle);
+    toggle.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        toggle();
+      }
+    });
+  }
+  bindCollapse("summaryToggle", "summaryBody");
 
   function parseDate(str){
     if(!str) return null;
