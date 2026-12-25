@@ -226,7 +226,7 @@
           </div>
           <div class="field">
             <label for="endDate">结束日期</label>
-            <input type="date" id="endDate" value="2027-02-23" />
+            <input type="date" id="endDate" value="2027-02-22" />
           </div>
         </div>
 
@@ -262,7 +262,7 @@
         <div class="field">
           <label for="tokens">兵符（当前数量）</label>
           <div class="input-wrap">
-            <input type="number" id="tokens" value="0" min="0" step="1" />
+            <input type="number" id="tokens" value="0" min="0" step="100" />
           </div>
           <div class="hint"><span class="i">i</span><span>当前兵符数量。</span></div>
         </div>
@@ -273,6 +273,14 @@
             <input type="number" id="rebelTokens" value="180" min="0" step="1" />
           </div>
           <div class="hint"><span class="i">i</span><span>首次打叛军拿到的兵符。</span></div>
+        </div>
+
+        <div class="field">
+          <label for="firstOccupyTokens">首占兵符</label>
+          <div class="input-wrap">
+            <input type="number" id="firstOccupyTokens" value="0" min="0" step="100" />
+          </div>
+          <div class="hint"><span class="i">i</span><span>根据联盟能占据首占数量估计，当期远征大概 0～1000 左右。</span></div>
         </div>
 
         <div class="field">
@@ -343,6 +351,7 @@
                 <th>当前兵符</th>
                 <th>期间免费兵符</th>
                 <th>叛军首次兵符</th>
+                <th>首占兵符</th>
                 <th>合计</th>
               </tr>
             </thead>
@@ -351,6 +360,7 @@
                 <td class="v" id="rTokenNow">0</td>
                 <td class="v" id="rTokenFree">0</td>
                 <td class="v" id="rTokenRebel">0</td>
+                <td class="v" id="rTokenFirstOccupy">0</td>
                 <td class="v total-cell" id="rTokenTotal">0</td>
               </tr>
             </tbody>
@@ -396,9 +406,9 @@
       <div class="foot">
         <b>计算口径说明</b><br/>
         1. 免费兵符 = <code>42 × 计天天数</code>；自然兵回复 = <code>征兵效率(万/小时) × 时长(小时)</code>，时长按 24 小时/天折算。<br/>
-        2. 计天默认“含首尾”：如 2026-12-24 至 2027-02-23 共 62 天；若取消“结束当天计入”，则为 61 天。<br/>
+        2. 计天默认“含首尾”：如 2026-12-24 至 2027-02-22 共 61 天；若取消“结束当天计入”，则为 60 天。<br/>
         3. “今天”起点按当前日期 00:00 起算；若起点晚于结束日期，结果按 0 处理并提示。<br/>
-        4. 新增军工 = <code>（兵符数量 × 10000 + 兵数量）× 军工系数</code>；兵符数量取“当前兵符 + 期间免费兵符 + 叛军首次兵符”合计，兵数量取“兵力合计（当前自然兵 + 期间自然回复 + 兵符招募）”，兵数量按“万”输入时自动 ×10000 换算为个；军工总计 = <code>当前军工 + 新增军工</code>。军工不足 1 亿时以“万”显示，达到 1 亿及以上时以“亿”显示。
+        4. 新增军工 = <code>（兵符数量 × 10000 + 兵数量）× 军工系数</code>；兵符数量取“当前兵符 + 期间免费兵符 + 叛军首次兵符 + 首占兵符”合计，兵数量取“兵力合计（当前自然兵 + 期间自然回复 + 兵符招募）”，兵数量按“万”输入时自动 ×10000 换算为个；军工总计 = <code>当前军工 + 新增军工</code>。军工不足 1 亿时以“万”显示，达到 1 亿及以上时以“亿”显示。
       </div>
     </div>
   </div>
@@ -426,13 +436,14 @@
     efficiency: 1.2,
     tokens: 0,
     rebelTokens: 180,
+    firstOccupyTokens: 0,
     conscript: 0,
     recruit: 0,
     currentMil: 0,
     coef: 10.4
   };
 
-  ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","recruit","conscript","currentMil","coef","troopWan"]
+  ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","firstOccupyTokens","recruit","conscript","currentMil","coef","troopWan"]
     .forEach(function(id){
       var el = $(id);
       el.addEventListener("input", recalc);
@@ -523,14 +534,16 @@
 
     var freeTokens = DAILY_FREE_TOKENS * days;
     var rebelTokens = num("rebelTokens");
+    var firstOccupyTokens = num("firstOccupyTokens");
     var naturalGain = eff * hours;
-    var tokenTotal = tokenNow + freeTokens + rebelTokens;
+    var tokenTotal = tokenNow + freeTokens + rebelTokens + firstOccupyTokens;
     var naturalTotal = conscript + naturalGain;
     var totalTroops = naturalTotal + recruit;
 
     $("rTokenNow").textContent = fmt(tokenNow,0);
     $("rTokenFree").textContent = fmt(freeTokens,0);
     $("rTokenRebel").textContent = fmt(rebelTokens,0);
+    $("rTokenFirstOccupy").textContent = fmt(firstOccupyTokens,0);
     $("rTokenTotal").textContent = fmt(tokenTotal,0);
 
     $("rConscript").innerHTML = fmt(conscript,2)+'<span class="unit-note">万</span>';
