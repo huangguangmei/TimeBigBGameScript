@@ -158,7 +158,8 @@
     display:flex;align-items:center;gap:8px;
   }
   .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
-  .sec-title.collapsible{cursor:pointer;user-select:none}
+  .sec-title.collapsible{cursor:pointer;user-select:none;position:relative;z-index:2}
+  .sec-title.collapsible::after{display:none}
   .sec-title.collapsible:hover{color:var(--brand)}
   .sec-title .chev{
     flex:0 0 auto;width:16px;height:16px;transition:transform .18s ease;
@@ -169,8 +170,18 @@
   .summary-body[hidden]{display:none}
   h2 .tag{margin-left:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  table td{padding:9px 4px;border-bottom:1px solid #eef2f8}
-  table tr:last-child td{border-bottom:0}
+  .summary-table{margin-bottom:14px;table-layout:fixed}
+  .summary-table:last-child{margin-bottom:0}
+  .summary-table th{
+    padding:9px 8px;background:#f7f9fc;border:1px solid #e8eef7;
+    color:var(--txt-2);font-size:12px;font-weight:600;text-align:center;
+    vertical-align:middle;white-space:normal;line-height:1.35;
+  }
+  .summary-table td{
+    padding:11px 8px;border:1px solid #e8eef7;text-align:center;
+    vertical-align:middle;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt);
+  }
+  .summary-table .total-cell{color:var(--brand);font-size:14.5px;font-weight:700;background:#f8fbff}
   table td.k{color:var(--txt-2)}
   table td.v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt)}
   table tr.total td{border-top:1px solid var(--line-strong);padding-top:11px;font-weight:700}
@@ -245,7 +256,7 @@
             <input type="number" id="efficiency" value="1.2" min="0" step="0.1" />
             <span class="unit">万/小时</span>
           </div>
-          <div class="hint"><span class="i">i</span><span>平均估计值；有氪金的可以配置成 1.4。</span></div>
+          <div class="hint"><span class="i">i</span><span>估计值，零氪建议 1.2，购买 68 战令建议配置成 1.4。</span></div>
         </div>
 
         <div class="field">
@@ -286,6 +297,15 @@
       <section class="card">
         <h2>军工参数</h2>
         <div class="field">
+          <label for="currentMil">当前军工</label>
+          <div class="input-wrap has-unit">
+            <input type="number" id="currentMil" value="0" min="0" step="100" />
+            <span class="unit">万</span>
+          </div>
+          <div class="hint"><span class="i">i</span><span>当前已有的军工数量，单位为万。</span></div>
+        </div>
+
+        <div class="field">
           <label for="coef">军工系数</label>
           <div class="input-wrap">
             <input type="number" id="coef" value="10.4" min="0" step="0.1" />
@@ -315,37 +335,43 @@
           <span id="rPill"></span>
         </div>
 
-        <div class="stat-grid">
-          <div class="stat">
-            <div class="k">免费兵符（每天 42）</div>
-            <div class="v"><span id="rFreeTokens">0</span><small>个</small></div>
-            <div class="sub" id="rFreeSub">42 × 0 天</div>
-          </div>
-          <div class="stat green">
-            <div class="k">自然兵回复</div>
-            <div class="v"><span id="rNaturalGain">0</span><small>万</small></div>
-            <div class="sub" id="rNaturalSub">1.2 万/小时 × 0 小时</div>
-          </div>
-        </div>
-
-        <div class="sec-title collapsible" id="summaryToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="summaryBody">
-          <span class="chev">▾</span>
-          <span>兵符与兵力汇总</span>
-        </div>
-        <div class="summary-body" id="summaryBody" hidden>
-          <table>
+        <div class="sec-title">兵符与兵力汇总</div>
+        <div class="summary-body" id="summaryBody">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>当前兵符</th>
+                <th>期间免费兵符</th>
+                <th>叛军首次兵符</th>
+                <th>合计</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td class="k">当前兵符</td><td class="v" id="rTokenNow">0</td></tr>
-              <tr><td class="k">期间免费兵符</td><td class="v" id="rTokenFree">0</td></tr>
-              <tr><td class="k">叛军首次兵符</td><td class="v" id="rTokenRebel">0</td></tr>
-              <tr class="total"><td class="k">兵符合计</td><td class="v" id="rTokenTotal">0</td></tr>
+              <tr>
+                <td class="v" id="rTokenNow">0</td>
+                <td class="v" id="rTokenFree">0</td>
+                <td class="v" id="rTokenRebel">0</td>
+                <td class="v total-cell" id="rTokenTotal">0</td>
+              </tr>
+            </tbody>
+          </table>
 
-              <tr><td class="k">征召（当前自然兵）</td><td class="v" id="rConscript">0<span class="unit-note">万</span></td></tr>
-              <tr><td class="k">期间自然兵回复</td><td class="v" id="rNaturalGain2">0<span class="unit-note">万</span></td></tr>
-              <tr class="total"><td class="k">自然兵合计</td><td class="v" id="rNaturalTotal">0<span class="unit-note">万</span></td></tr>
-
-              <tr><td class="k">兵符招募</td><td class="v" id="rRecruit">0<span class="unit-note">万</span></td></tr>
-              <tr class="total"><td class="k">兵力总计（自然兵合计 + 兵符招募）</td><td class="v" id="rTotalTroops">0<span class="unit-note">万</span></td></tr>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>征召（当前自然兵）</th>
+                <th>期间自然兵回复</th>
+                <th>兵符招募</th>
+                <th>兵力合计</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="v" id="rConscript">0<span class="unit-note">万</span></td>
+                <td class="v" id="rNaturalGain2">0<span class="unit-note">万</span></td>
+                <td class="v" id="rRecruit">0<span class="unit-note">万</span></td>
+                <td class="v total-cell" id="rTotalTroops">0<span class="unit-note">万</span></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -353,8 +379,16 @@
         <div class="sec-title">军工评估</div>
         <div class="mil-box">
           <div class="row">
-            <span class="lab">军工结果</span>
+            <span class="lab">当前军工</span>
+            <span class="num" id="rCurrentMil">0<span class="unit-note">万</span></span>
+          </div>
+          <div class="row">
+            <span class="lab">新增军工</span>
             <span class="num" id="rMil" style="font-size:17px;color:var(--brand)">0<span class="unit-note">万</span></span>
+          </div>
+          <div class="row">
+            <span class="lab">军工总计</span>
+            <span class="num" id="rMilTotal" style="font-size:17px;color:var(--green)">0<span class="unit-note">万</span></span>
           </div>
         </div>
       </section>
@@ -364,7 +398,7 @@
         1. 免费兵符 = <code>42 × 计天天数</code>；自然兵回复 = <code>征兵效率(万/小时) × 时长(小时)</code>，时长按 24 小时/天折算。<br/>
         2. 计天默认“含首尾”：如 2026-12-24 至 2027-02-23 共 62 天；若取消“结束当天计入”，则为 61 天。<br/>
         3. “今天”起点按当前日期 00:00 起算；若起点晚于结束日期，结果按 0 处理并提示。<br/>
-        4. 军工 = <code>（兵符数量 × 10000 + 兵数量）× 军工系数</code>；兵符数量取“当前兵符 + 期间免费兵符 + 叛军首次兵符”合计，兵数量取“兵力总计（当前自然兵 + 期间自然回复 + 兵符招募）”，兵数量按“万”输入时自动 ×10000 换算为个；军工结果不足 1 亿时以“万”显示，达到 1 亿及以上时以“亿”显示。
+        4. 新增军工 = <code>（兵符数量 × 10000 + 兵数量）× 军工系数</code>；兵符数量取“当前兵符 + 期间免费兵符 + 叛军首次兵符”合计，兵数量取“兵力合计（当前自然兵 + 期间自然回复 + 兵符招募）”，兵数量按“万”输入时自动 ×10000 换算为个；军工总计 = <code>当前军工 + 新增军工</code>。军工不足 1 亿时以“万”显示，达到 1 亿及以上时以“亿”显示。
       </div>
     </div>
   </div>
@@ -388,30 +422,12 @@
     recalc();
   });
 
-  ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","recruit","conscript","coef","troopWan"]
+  ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","recruit","conscript","currentMil","coef","troopWan"]
     .forEach(function(id){
       var el = $(id);
       el.addEventListener("input", recalc);
       el.addEventListener("change", recalc);
     });
-
-  function bindCollapse(toggleId, bodyId){
-    var toggle = $(toggleId);
-    var body = $(bodyId);
-    function toggle(){
-      var expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      body.hidden = expanded;
-    }
-    toggle.addEventListener("click", toggle);
-    toggle.addEventListener("keydown", function(e){
-      if(e.key === "Enter" || e.key === " "){
-        e.preventDefault();
-        toggle();
-      }
-    });
-  }
-  bindCollapse("summaryToggle", "summaryBody");
 
   function parseDate(str){
     if(!str) return null;
@@ -450,6 +466,7 @@
     var tokenNow = num("tokens");
     var recruit = num("recruit");
     var conscript = num("conscript");
+    var currentMil = num("currentMil");
     var coef = num("coef");
 
     var statusPill = $("rPill");
@@ -491,11 +508,6 @@
     var naturalTotal = conscript + naturalGain;
     var totalTroops = naturalTotal + recruit;
 
-    $("rFreeTokens").textContent = fmt(freeTokens,0);
-    $("rFreeSub").textContent = DAILY_FREE_TOKENS+" × "+fmt(days,0)+" 天";
-    $("rNaturalGain").textContent = fmt(naturalGain,2);
-    $("rNaturalSub").textContent = fmt(eff,2)+" 万/小时 × "+fmt(hours,0)+" 小时";
-
     $("rTokenNow").textContent = fmt(tokenNow,0);
     $("rTokenFree").textContent = fmt(freeTokens,0);
     $("rTokenRebel").textContent = fmt(rebelTokens,0);
@@ -503,7 +515,6 @@
 
     $("rConscript").innerHTML = fmt(conscript,2)+'<span class="unit-note">万</span>';
     $("rNaturalGain2").innerHTML = fmt(naturalGain,2)+'<span class="unit-note">万</span>';
-    $("rNaturalTotal").innerHTML = fmt(naturalTotal,2)+'<span class="unit-note">万</span>';
     $("rRecruit").innerHTML = fmt(recruit,2)+'<span class="unit-note">万</span>';
     $("rTotalTroops").innerHTML = fmt(totalTroops,2)+'<span class="unit-note">万</span>';
 
@@ -515,16 +526,18 @@
     var tokenConv = tokenForMil * 10000;
     var milWan = (tokenConv + troopConv) * coef / 10000;
 
-    // 不足 1 亿（10000 万）以“万”显示，达到 1 亿及以上以“亿”显示
-    var milText, milUnit;
-    if(milWan >= 10000){
-      milText = fmt(milWan / 10000, 2);
-      milUnit = "亿";
-    }else{
-      milText = fmt(milWan, 2);
-      milUnit = "万";
+    function formatMil(valueWan, digits){
+      if(digits === undefined) digits = 2;
+      if(valueWan >= 10000){
+        return fmt(valueWan / 10000, 2)+'<span class="unit-note">亿</span>';
+      }
+      return fmt(valueWan, digits)+'<span class="unit-note">万</span>';
     }
-    $("rMil").innerHTML = milText+'<span class="unit-note">'+milUnit+'</span>';
+
+    var totalMilWan = currentMil + milWan;
+    $("rCurrentMil").innerHTML = formatMil(currentMil, 0);
+    $("rMil").innerHTML = formatMil(milWan, 2);
+    $("rMilTotal").innerHTML = formatMil(totalMilWan, 2);
   }
 
   recalc();
