@@ -422,11 +422,29 @@
     recalc();
   });
 
+  var numberDefaults = {
+    efficiency: 1.2,
+    tokens: 0,
+    rebelTokens: 180,
+    conscript: 0,
+    recruit: 0,
+    currentMil: 0,
+    coef: 10.4
+  };
+
   ["startDate","endDate","includeEnd","efficiency","tokens","rebelTokens","recruit","conscript","currentMil","coef","troopWan"]
     .forEach(function(id){
       var el = $(id);
       el.addEventListener("input", recalc);
       el.addEventListener("change", recalc);
+
+      if(el.type === "number"){
+        el.addEventListener("focus", function(){
+          if(el.value !== "" && Number(el.value) === numberDefaults[id]){
+            el.select();
+          }
+        });
+      }
     });
 
   function parseDate(str){
@@ -446,7 +464,9 @@
     return new Date(n.getFullYear(), n.getMonth(), n.getDate());
   }
   function num(id){
-    var v = parseFloat($(id).value);
+    var raw = $(id).value.trim();
+    if(raw === "") return numberDefaults[id] !== undefined ? numberDefaults[id] : 0;
+    var v = parseFloat(raw);
     return isNaN(v) || v < 0 ? 0 : v;
   }
   function fmt(n, digits){
